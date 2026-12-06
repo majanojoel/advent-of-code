@@ -77,7 +77,7 @@ func calculateTotalDistance(list1, list2 []int) (int, error) {
 	// Loop over both and calculate distance, and sum them.
 	length := len(list1)
 	sum := 0
-	for i := 0; i < length; i++ {
+	for i := range length {
 		sum += absDiff(list1[i], list2[i])
 	}
 	return sum, nil
