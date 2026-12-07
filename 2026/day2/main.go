@@ -18,7 +18,8 @@ func main() {
 		log.Fatalln(err)
 	}
 	program := strings.TrimSpace(string(data))
-	fmt.Println(CalculateDistance(program))
+	fmt.Println("Part 1:", CalculateDistance(program))
+	fmt.Println("Part 2:", CalculateDistancePart2(program))
 }
 
 // {"roygbv", 11},
@@ -52,6 +53,44 @@ func CalculateDistance(program string) int {
 			totalDistance += diff
 		}
 		currLoc = nextLoc
+	}
+	return totalDistance
+}
+
+// CalculateDistancePart2 rearranges the program greedily: before each move the
+// robot takes the remaining color that is furthest away clockwise. Staying on
+// the current color is a full lap (6), one step back is 5, and so on.
+func CalculateDistancePart2(program string) int {
+	locations := map[rune]int{'r': 0,
+		'o': 1,
+		'y': 2,
+		'g': 3,
+		'b': 4,
+		'v': 5,
+	}
+	numLocations := len(locations)
+	counts := make([]int, numLocations)
+	for _, char := range program {
+		loc, ok := locations[char]
+		if !ok {
+			log.Fatalf("unexpected character %q in program", char)
+		}
+		counts[loc]++
+	}
+	// starting location at 'r'
+	currLoc := 0
+	totalDistance := 0
+	for range len(program) {
+		// Check colors from furthest (the current one) to nearest (one step ahead).
+		for distance := numLocations; distance >= 1; distance-- {
+			nextLoc := (currLoc + distance) % numLocations
+			if counts[nextLoc] > 0 {
+				counts[nextLoc]--
+				totalDistance += distance
+				currLoc = nextLoc
+				break
+			}
+		}
 	}
 	return totalDistance
 }
